@@ -1,0 +1,773 @@
+================================================================================
+VIDEO SEARCH BACKEND ARCHITECTURE - DETAILED EXPLANATION
+================================================================================
+Last Updated: October 21, 2025
+System: Video Search with AI-Powered Embeddings and Hybrid Search
+
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. System Overview
+2. AWS Services Architecture
+3. Video Processing Pipeline (Automatic)
+4. Backend API Service (FastAPI)
+5. Search Query Flow
+6. Data Flow Diagrams
+7. Key Components Details
+8. Integration Points
+9. Technology Stack
+
+
+================================================================================
+1. SYSTEM OVERVIEW
+================================================================================
+
+This is a comprehensive video search system that combines:
+- Automatic video processing on upload
+- AI-powered video embeddings using Marengo model
+- Hybrid search (vector similarity + text matching)
+- Dual-mode interface (video search + conversational chat)
+- AWS-native architecture with event-driven processing
+
+Core Capabilities:
+✓ Upload videos to S3 and automatically process them
+✓ Generate semantic embeddings for video content
+✓ Search videos using natural language queries
+✓ Chat interface for conversational interactions
+✓ Real-time video clip retrieval with presigned URLs
+
+
+================================================================================
+2. AWS SERVICES ARCHITECTURE
+================================================================================
+
+2.1 S3 BUCKETS
+--------------
+a) S3 Upload Bucket
+   - Purpose: Initial video upload destination
+   - Trigger: Event notification on ObjectCreated
+   - Action: Triggers Step Functions workflow
+   - Storage: Temporary storage for uploaded videos
+
+b) S3 Raw Bucket (Processed Videos)
+   - Purpose: Stores validated and processed videos
+   - Content: Videos that passed size/duration checks
+   - Access: Backend API retrieves videos via presigned URLs
+   - Lifecycle: Long-term storage for searchable videos
+
+2.2 AWS STEP FUNCTIONS
+-----------------------
+- Purpose: Orchestrates the entire video processing workflow
+- Trigger: S3 event notification when video is uploaded
+- Workflow Steps:
+  1. Invoke ECS task for video validation
+  2. Parallel invocation of Lambda for embedding generation
+  3. Monitor completion and handle errors
+- Benefits: 
+  - Visual workflow management
+  - Error handling and retries
+  - Parallel execution support
+
+2.3 ECS (Elastic Container Service)
+------------------------------------
+- Purpose: Video validation and preprocessing
+- Task: Runs containerized application to check:
+  * Video size constraints
+  * Video duration requirements
+  * Format validation
+  * Quality checks
+- Output: Moves validated video to S3 Raw Bucket
+- Scaling: Can scale based on processing load
+
+2.4 AWS LAMBDA
+--------------
+- Purpose: Async invocation of embedding generation
+- Trigger: Step Functions (parallel execution)
+- Function: Calls Marengo embedding model
+- Input: Video path from S3 Raw Bucket
+- Output: Video embeddings sent to OpenSearch
+- Benefits:
+  - Serverless, auto-scaling
+  - Pay-per-use pricing
+  - Parallel processing capability
+
+2.5 AMAZON BEDROCK (Marengo Model)
+----------------------------------
+- Purpose: Generate video embeddings
+- Model: Marengo embedding model
+- Input: Video from S3 Raw Bucket
+- Process: 
+  * Analyzes video content
+  * Generates semantic embeddings per clip
+  * Creates vector representations
+- Output: Embedding vectors for each video segment
+- Features:
+  - Multi-modal understanding
+  - Temporal awareness
+  - Scene detection
+
+2.6 AMAZON OPENSEARCH
+---------------------
+- Purpose: Vector database for embeddings and search
+- Index Structure:
+  * video_id: Unique identifier
+  * video_path: S3 location
+  * timestamp_start: Clip start time
+  * timestamp_end: Clip end time
+  * embedding: Vector representation
+  * embedding_scope: Clip context
+  * clip_text: Descriptive text
+- Search Capabilities:
+  * Vector similarity search (k-NN)
+  * Text matching (BM25)
+  * Hybrid search combining both
+- Performance: Sub-second query response
+
+
+================================================================================
+3. VIDEO PROCESSING PIPELINE (AUTOMATIC EVENT-DRIVEN)
+================================================================================
+
+STEP-BY-STEP FLOW:
+------------------
+
+Step 1: Video Upload
+--------------------
+→ User uploads video to S3 Upload Bucket
+→ S3 generates ObjectCreated event
+→ Event notification configured on bucket
+
+Step 2: Step Functions Triggered
+---------------------------------
+→ S3 event automatically triggers Step Functions workflow
+→ Step Functions orchestrator starts execution
+→ Workflow ID generated for tracking
+
+Step 3: ECS Task Execution (Validation)
+----------------------------------------
+→ Step Functions invokes ECS task
+→ ECS container starts and processes video:
+  * Checks video size (e.g., max 500MB)
+  * Validates duration (e.g., 1 sec - 30 min)
+  * Verifies format compatibility
+  * Performs quality checks
+→ If validation passes:
+  * Video is copied to S3 Raw Bucket
+  * Metadata is recorded
+→ If validation fails:
+  * Error logged
+  * Notification sent
+  * Video remains in upload bucket
+
+Step 4: Parallel Lambda Invocation
+-----------------------------------
+→ Step Functions invokes Lambda (async, parallel to ECS)
+→ Lambda function receives video path
+→ Lambda calls Bedrock Marengo model
+
+Step 5: Embedding Generation (Marengo)
+---------------------------------------
+→ Marengo model receives video from S3 Raw Bucket
+→ Model processes video:
+  * Segments video into clips (e.g., 5-10 second segments)
+  * Analyzes visual content per clip
+  * Generates embedding vector per clip
+  * Creates semantic representations
+→ Output: Array of embeddings with timestamps
+
+Example Embedding Structure:
+{
+  "start_offset_sec": 0.0,
+  "end_offset_sec": 5.2,
+  "embedding_scope": "clip",
+  "embedding": [0.123, -0.456, 0.789, ...],  // 1024-dim vector
+  "confidence": 0.95
+}
+
+Step 6: Store Embeddings in OpenSearch
+---------------------------------------
+→ Lambda receives embeddings from Marengo
+→ For each embedding:
+  * Create document in OpenSearch index
+  * Store video_id, video_path, timestamps
+  * Store embedding vector
+  * Add metadata (clip_text, scope)
+→ Index optimized for k-NN search
+→ Completion status updated
+
+Step 7: Processing Complete
+----------------------------
+→ Step Functions marks workflow as complete
+→ Video is now searchable
+→ Status available via API: /video-status/{video_id}
+
+PARALLEL EXECUTION:
+-------------------
+- ECS validation and Lambda embedding run in parallel
+- Step Functions manages dependencies
+- Reduces total processing time
+- Optimizes resource utilization
+
+ERROR HANDLING:
+---------------
+- Step Functions includes retry logic
+- Failed steps trigger notifications
+- Videos with errors marked in database
+- Manual retry capability available
+
+
+================================================================================
+4. BACKEND API SERVICE (FASTAPI)
+================================================================================
+
+4.1 ARCHITECTURE OVERVIEW
+--------------------------
+Framework: FastAPI (Python)
+Main File: main.py
+Port: 8000
+CORS: Enabled for all origins (configure for production)
+
+4.2 CLIENT INTEGRATIONS
+-----------------------
+
+a) BedrockClient
+   - Purpose: LLM integration for chat mode
+   - Model: GPT-OSS-120B (via Bedrock)
+   - Usage: Conversational responses
+   - Region: us-west-2 (configurable)
+
+b) TwelveLabsClient / BedrockTwelveLabsClient
+   - Purpose: Generate embeddings for search queries
+   - Methods:
+     * generate_text_embedding(query) → vector
+     * generate_video_embeddings(video_path) → list of embeddings
+   - Conditional: Uses Bedrock or direct API based on config
+
+c) OpenSearchClient / BedrockOpensearchClient
+   - Purpose: Vector database operations
+   - Methods:
+     * index_clip() - Store video clip embeddings
+     * hybrid_search() - Search with vector + text
+     * ping() - Health check
+   - Connection: Direct to OpenSearch cluster
+
+4.3 API ENDPOINTS
+-----------------
+
+POST /process-video
+-------------------
+Purpose: Upload and queue video for processing
+Request Body:
+{
+  "video_url": "s3://bucket/video.mp4"
+}
+Response:
+{
+  "video_id": "uuid",
+  "status": "queued",
+  "message": "Video uploaded, processing started in background"
+}
+Process:
+- Generates unique video_id
+- Starts background task: process_video_embeddings()
+- Returns immediately (async processing)
+
+GET /video-status/{video_id}
+-----------------------------
+Purpose: Check processing status of uploaded video
+Response:
+{
+  "status": "processing|completed|failed",
+  "progress": 75,
+  "clips_indexed": 42,
+  "error": "error message if failed"
+}
+Statuses:
+- queued: Waiting to start
+- processing: Currently generating embeddings
+- completed: Ready for search
+- failed: Error occurred
+
+POST /invocations
+-----------------
+Purpose: Main search endpoint (dual mode)
+Request Body:
+{
+  "query": "person walking in park",
+  "top_k": 10,
+  "mode": "video_search"  // or "chat"
+}
+
+Mode: video_search
+Response:
+{
+  "clips": [
+    {
+      "video_id": "uuid",
+      "video_path": "s3://bucket/video.mp4",
+      "presigned_url": "https://s3.amazonaws.com/...",
+      "timestamp_start": 12.5,
+      "timestamp_end": 18.3,
+      "clip_text": "Clip at 12.5s",
+      "score": 0.87
+    }
+  ],
+  "total": 10,
+  "query": "person walking in park",
+  "message": null
+}
+
+Mode: chat
+Response:
+{
+  "clips": [],
+  "total": 0,
+  "query": "how do I search videos?",
+  "message": "To search videos, use the Video Search mode and enter..."
+}
+
+GET /ping
+---------
+Purpose: Health check for all services
+Response:
+{
+  "status": "healthy|degraded",
+  "opensearch": true,
+  "twelvelabs": true,
+  "bedrock": "configured"
+}
+
+Video Routes (Additional)
+--------------------------
+Included via: app.include_router(video_router)
+Additional endpoints for video management
+
+4.4 BACKGROUND PROCESSING
+--------------------------
+
+Function: process_video_embeddings(video_id, video_path)
+Purpose: Async task to generate and index embeddings
+Steps:
+1. Update job status to "processing"
+2. Call TwelveLabs to generate video embeddings
+3. For each embedding:
+   - Index in OpenSearch
+   - Update progress percentage
+4. Mark job as "completed" with clip count
+5. Handle errors and update status
+
+Job Tracking:
+- In-memory dictionary: processing_jobs{}
+- Production: Use Redis or database
+- Accessible via /video-status endpoint
+
+
+================================================================================
+5. SEARCH QUERY FLOW
+================================================================================
+
+5.1 VIDEO SEARCH MODE
+----------------------
+
+User Action: Search for "person running on beach"
+
+Step 1: Client Request
+-----------------------
+→ React frontend sends POST to /invocations
+→ Request includes: query, top_k, mode="video_search"
+
+Step 2: FastAPI Receives Request
+---------------------------------
+→ hybrid_search() endpoint handler invoked
+→ Validates request parameters
+→ Extracts query string
+
+Step 3: Generate Query Embedding
+---------------------------------
+→ Calls TwelveLabsClient.generate_text_embedding(query)
+→ Text query converted to vector representation
+→ Returns embedding vector (same dimensions as video embeddings)
+
+Step 4: Hybrid Search in OpenSearch
+------------------------------------
+→ Calls OpenSearchClient.hybrid_search()
+→ Parameters:
+  * query_embedding: Vector from Step 3
+  * query: Original text for text matching
+  * top_k: Number of results
+→ OpenSearch performs:
+  * k-NN vector similarity search
+  * BM25 text matching on clip_text
+  * Combines scores using hybrid algorithm
+→ Returns ranked results
+
+Step 5: Generate Presigned URLs
+--------------------------------
+→ Function: add_presigned_urls_to_results()
+→ For each result:
+  * Extracts video_path (S3 location)
+  * Generates presigned URL (1 hour expiration)
+  * Adds URL to result object
+→ Enables secure, temporary video access
+
+Step 6: Format Response
+------------------------
+→ Converts results to ClipsResponse format
+→ Creates VideoClip objects with:
+  * video_id, video_path, presigned_url
+  * timestamp_start, timestamp_end
+  * clip_text, score
+→ Returns JSON response to client
+
+Step 7: Client Displays Results
+--------------------------------
+→ React frontend receives clips
+→ Displays video player with clips
+→ Shows timestamps and scores
+→ Allows playback from presigned URLs
+
+5.2 CHAT MODE
+-------------
+
+User Action: Ask "How do I search for videos?"
+
+Step 1: Client Request
+-----------------------
+→ POST to /invocations with mode="chat"
+
+Step 2: LLM Processing
+-----------------------
+→ Creates Bedrock Agent with conversational prompt
+→ No search tools attached
+→ Calls agent(request.query)
+→ LLM generates natural language response
+
+Step 3: Return Text Response
+-----------------------------
+→ Response format:
+{
+  "clips": [],
+  "total": 0,
+  "query": "...",
+  "message": "To search videos, switch to Video Search mode..."
+}
+
+Step 4: Client Displays Message
+--------------------------------
+→ Shows conversational response
+→ No video clips displayed
+
+
+================================================================================
+6. DATA FLOW DIAGRAMS
+================================================================================
+
+6.1 VIDEO UPLOAD TO SEARCH FLOW
+--------------------------------
+
+[User] 
+  ↓ Upload Video
+[S3 Upload Bucket]
+  ↓ Event Notification
+[Step Functions]
+  ├─→ [ECS Task] → Validate → [S3 Raw Bucket]
+  └─→ [Lambda] → [Marengo/Bedrock] → [OpenSearch]
+                                          ↓
+[User] → [FastAPI] → [Query Embedding] → [OpenSearch] → [Results]
+                                          ↑
+                                    [S3 Raw Bucket]
+                                    (Presigned URLs)
+
+6.2 SEARCH REQUEST FLOW
+------------------------
+
+[React Client]
+  ↓ POST /invocations
+[FastAPI Server]
+  ↓ Generate embedding
+[TwelveLabs Client]
+  ↓ Return vector
+[OpenSearch Client]
+  ↓ Hybrid search
+[OpenSearch Database]
+  ↓ Return results
+[S3 Utils]
+  ↓ Add presigned URLs
+[FastAPI Server]
+  ↓ Format response
+[React Client]
+  ↓ Display videos
+
+6.3 COMPONENT INTERACTION MAP
+------------------------------
+
+FastAPI (main.py)
+├── BedrockClient → AWS Bedrock (LLM)
+├── TwelveLabsClient → TwelveLabs API / Bedrock
+├── OpenSearchClient → Amazon OpenSearch
+└── S3 Utils → S3 Raw Bucket
+
+Step Functions Workflow
+├── ECS Task → S3 Raw Bucket
+└── Lambda → Marengo Model → OpenSearch
+
+
+================================================================================
+7. KEY COMPONENTS DETAILS
+================================================================================
+
+7.1 HYBRID SEARCH ALGORITHM
+----------------------------
+
+Purpose: Combine vector similarity and text matching
+
+Vector Search (k-NN):
+- Uses cosine similarity
+- Compares query embedding with stored embeddings
+- Finds semantically similar content
+- Good for: Visual similarity, conceptual matching
+
+Text Search (BM25):
+- Traditional keyword matching
+- Searches clip_text field
+- Uses term frequency and document frequency
+- Good for: Specific terms, exact matches
+
+Hybrid Combination:
+- Normalizes scores from both methods
+- Applies weighted combination (configurable)
+- Re-ranks results
+- Returns top_k results
+
+Benefits:
+✓ Better recall than vector-only
+✓ Better precision than text-only
+✓ Handles both semantic and exact queries
+
+7.2 EMBEDDING STRUCTURE
+------------------------
+
+Video Embedding Document in OpenSearch:
+{
+  "_index": "video_clips",
+  "_id": "uuid",
+  "_source": {
+    "video_id": "video-uuid",
+    "video_path": "s3://raw-bucket/video.mp4",
+    "timestamp_start": 10.5,
+    "timestamp_end": 15.8,
+    "embedding": [0.123, -0.456, ...],  // 1024 dimensions
+    "embedding_scope": "clip",
+    "clip_text": "Clip at 10.5s",
+    "indexed_at": "2025-10-21T10:00:00Z"
+  }
+}
+
+Index Mapping:
+- embedding: knn_vector type, dimension 1024
+- clip_text: text type with analyzer
+- timestamps: float type
+- video_id, video_path: keyword type
+
+7.3 PRESIGNED URL GENERATION
+-----------------------------
+
+Purpose: Secure, temporary access to private S3 videos
+
+Process:
+1. Extract video_path from search result
+2. Parse S3 bucket and key
+3. Use boto3 to generate presigned URL
+4. Set expiration (default: 1 hour)
+5. Return HTTPS URL
+
+Security:
+- No permanent public access
+- Time-limited URLs
+- Signed with AWS credentials
+- Automatic expiration
+
+Usage:
+- Frontend can directly play video
+- No proxy needed
+- Reduces backend load
+
+7.4 BACKGROUND TASK PROCESSING
+-------------------------------
+
+FastAPI BackgroundTasks:
+- Non-blocking video processing
+- Returns response immediately
+- Processing continues in background
+
+Job Tracking:
+- processing_jobs dictionary
+- Stores: status, progress, clips_indexed, error
+- Accessible via /video-status endpoint
+
+Production Considerations:
+- Use Redis for distributed job tracking
+- Implement job queue (Celery, RQ)
+- Add monitoring and alerting
+- Handle worker failures
+
+
+================================================================================
+8. INTEGRATION POINTS
+================================================================================
+
+8.1 AWS SERVICES INTEGRATION
+-----------------------------
+
+S3 Integration:
+- boto3 client for S3 operations
+- Event notifications configured on bucket
+- Presigned URL generation
+- Cross-region support
+
+Step Functions Integration:
+- Triggered by S3 events
+- State machine definition in AWS
+- Error handling and retries
+- CloudWatch logging
+
+Bedrock Integration:
+- AWS SDK for Bedrock
+- Model invocation API
+- Streaming support (optional)
+- Region-specific endpoints
+
+OpenSearch Integration:
+- opensearch-py client
+- VPC or public endpoint
+- Authentication via IAM or basic auth
+- Index management
+
+8.2 EXTERNAL SERVICES
+----------------------
+
+TwelveLabs API:
+- REST API integration
+- API key authentication
+- Rate limiting considerations
+- Fallback to Bedrock option
+
+Frontend Integration:
+- CORS enabled for cross-origin requests
+- RESTful API design
+- JSON request/response
+- WebSocket support (future)
+
+8.3 CONFIGURATION MANAGEMENT
+-----------------------------
+
+Environment Variables:
+- AWS_REGION: AWS region for services
+- Bedrock_TL: Toggle Bedrock/TwelveLabs
+- OPENSEARCH_ENDPOINT: OpenSearch URL
+- S3_BUCKET_NAME: Raw bucket name
+- API keys and credentials
+
+Configuration Files:
+- .env for local development
+- AWS Secrets Manager for production
+- Parameter Store for configuration
+
+
+================================================================================
+9. TECHNOLOGY STACK
+================================================================================
+
+9.1 BACKEND
+-----------
+- Python 3.9+
+- FastAPI: Web framework
+- Pydantic: Data validation
+- boto3: AWS SDK
+- opensearch-py: OpenSearch client
+- strands: Agent framework
+- uvicorn: ASGI server
+
+9.2 AWS SERVICES
+----------------
+- S3: Object storage
+- Step Functions: Workflow orchestration
+- ECS: Container orchestration
+- Lambda: Serverless compute
+- Bedrock: AI/ML models (Marengo, LLM)
+- OpenSearch: Vector database
+- IAM: Access management
+- CloudWatch: Monitoring and logging
+
+9.3 AI/ML
+---------
+- Marengo: Video embedding model
+- GPT-OSS-120B: Conversational LLM
+- TwelveLabs: Alternative embedding service
+- Vector similarity: k-NN algorithm
+- Hybrid search: Vector + BM25
+
+9.4 FRONTEND (Client)
+---------------------
+- React: UI framework
+- JavaScript/JSX
+- API integration layer
+- Video player component
+
+9.5 INFRASTRUCTURE
+------------------
+- Event-driven architecture
+- Microservices pattern
+- Serverless components
+- Container-based processing
+- Vector database
+
+
+================================================================================
+10. OPERATIONAL CONSIDERATIONS
+================================================================================
+
+10.1 SCALABILITY
+----------------
+- S3: Unlimited storage
+- Lambda: Auto-scaling
+- ECS: Configurable task count
+- OpenSearch: Cluster scaling
+- Step Functions: Concurrent executions
+
+10.2 MONITORING
+---------------
+- CloudWatch logs for all services
+- API metrics (latency, errors)
+- Processing job status tracking
+- OpenSearch cluster health
+- Cost monitoring
+
+10.3 SECURITY
+-------------
+- IAM roles and policies
+- VPC for OpenSearch (optional)
+- Presigned URLs for S3 access
+- API authentication (add in production)
+- Secrets management
+- Encryption at rest and in transit
+
+10.4 COST OPTIMIZATION
+----------------------
+- S3 lifecycle policies
+- Lambda memory optimization
+- OpenSearch instance sizing
+- Bedrock on-demand pricing
+- Reserved capacity for predictable load
+
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+
+For questions or updates, refer to:
+- Backend code: backend/main.py
+- Client code: client/src/
+- AWS console for service configurations
+- OpenSearch dashboard for index management

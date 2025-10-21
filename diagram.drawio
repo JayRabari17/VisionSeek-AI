@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-10-21T04:50:00.000Z" agent="AI Generated Architecture" version="21.6.5" etag="video-search-arch-v2" type="device">
+  <diagram name="Video Search Backend Architecture" id="video-search-backend-detailed">
+    <mxGraphModel dx="2200" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="VIDEO SEARCH BACKEND ARCHITECTURE" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="700" y="20" width="1000" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- AWS Cloud Container -->
+        <mxCell id="aws_cloud" value="&lt;font style=&quot;font-size: 20px&quot;&gt;AWS Cloud - Video Search System&lt;/font&gt;" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="100" y="100" width="2200" height="1400" as="geometry"/>
+        </mxCell>
+
+        <!-- Region Container -->
+        <mxCell id="region" value="&lt;font style=&quot;font-size: 18px&quot;&gt;Region: us-west-2&lt;/font&gt;" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="180" width="2100" height="1280" as="geometry"/>
+        </mxCell>
+
+        <!-- User -->
+        <mxCell id="user" value="&lt;font style=&quot;font-size: 18px&quot;&gt;User&lt;/font&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" vertex="1" parent="1">
+          <mxGeometry x="50" y="600" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- React Client -->
+        <mxCell id="react_client" value="&lt;font style=&quot;font-size: 16px&quot;&gt;React Client&lt;br&gt;(Frontend)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="200" y="590" width="140" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Upload Pipeline Section -->
+        <mxCell id="upload_section" value="&lt;font style=&quot;font-size: 18px&quot;&gt;UPLOAD &amp; PROCESSING PIPELINE&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=14;fontStyle=1;startSize=40;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="850" height="520" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Upload Bucket -->
+        <mxCell id="s3_upload" value="&lt;font style=&quot;font-size: 16px&quot;&gt;S3 Upload Bucket&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="upload_section">
+          <mxGeometry x="60" y="80" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- Step Functions -->
+        <mxCell id="step_functions" value="&lt;font style=&quot;font-size: 16px&quot;&gt;AWS Step Functions&lt;br&gt;(Orchestrator)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;" vertex="1" parent="upload_section">
+          <mxGeometry x="240" y="80" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- ECS Task -->
+        <mxCell id="ecs_validation" value="&lt;font style=&quot;font-size: 16px&quot;&gt;ECS Task&lt;br&gt;(Validation)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;" vertex="1" parent="upload_section">
+          <mxGeometry x="450" y="60" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- Lambda Function -->
+        <mxCell id="lambda" value="&lt;font style=&quot;font-size: 16px&quot;&gt;Lambda&lt;br&gt;(Embeddings)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="upload_section">
+          <mxGeometry x="450" y="220" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Raw Bucket -->
+        <mxCell id="s3_raw" value="&lt;font style=&quot;font-size: 16px&quot;&gt;S3 Raw Bucket&lt;br&gt;(Processed Videos)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="upload_section">
+          <mxGeometry x="670" y="80" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- AI/ML Services Section -->
+        <mxCell id="ai_section" value="&lt;font style=&quot;font-size: 18px&quot;&gt;AI/ML SERVICES&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=14;fontStyle=1;startSize=40;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="220" width="450" height="520" as="geometry"/>
+        </mxCell>
+
+        <!-- Bedrock Marengo -->
+        <mxCell id="bedrock_marengo" value="&lt;font style=&quot;font-size: 16px&quot;&gt;Bedrock&lt;br&gt;Marengo Model&lt;br&gt;(Video Embeddings)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#01A88D;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;" vertex="1" parent="ai_section">
+          <mxGeometry x="70" y="80" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- Bedrock GPT -->
+        <mxCell id="bedrock_gpt" value="&lt;font style=&quot;font-size: 16px&quot;&gt;Bedrock&lt;br&gt;GPT-OSS-120B&lt;br&gt;(Chat LLM)&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#01A88D;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;" vertex="1" parent="ai_section">
+          <mxGeometry x="70" y="280" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- TwelveLabs API -->
+        <mxCell id="twelvelabs" value="&lt;font style=&quot;font-size: 16px&quot;&gt;TwelveLabs&lt;br&gt;API&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;verticalAlign=middle;" vertex="1" parent="ai_section">
+          <mxGeometry x="280" y="90" width="120" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Storage Section -->
+        <mxCell id="storage_section" value="&lt;font style=&quot;font-size: 18px&quot;&gt;STORAGE SERVICES&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#333333;fontSize=14;fontStyle=1;startSize=40;" vertex="1" parent="1">
+          <mxGeometry x="400" y="820" width="600" height="320" as="geometry"/>
+        </mxCell>
+
+        <!-- OpenSearch -->
+        <mxCell id="opensearch" value="&lt;font style=&quot;font-size: 16px&quot;&gt;Amazon OpenSearch&lt;br&gt;Vector Database&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.opensearch_service;" vertex="1" parent="storage_section">
+          <mxGeometry x="80" y="80" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- CloudWatch -->
+        <mxCell id="cloudwatch" value="&lt;font style=&quot;font-size: 16px&quot;&gt;CloudWatch&lt;br&gt;Monitoring&lt;/font&gt;" style="sketch=0;points=[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="storage_section">
+          <mxGeometry x="400" y="90" width="78" height="78" as="geometry"/>
+        </mxCell>
+
+        <!-- API Section -->
+        <mxCell id="api_section" value="&lt;font style=&quot;font-size: 18px&quot;&gt;API &amp; SEARCH LAYER&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;fontSize=14;fontStyle=1;startSize=40;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="820" width="700" height="320" as="geometry"/>
+        </mxCell>
+
+        <!-- FastAPI Server -->
+        <mxCell id="fastapi" value="&lt;font style=&quot;font-size: 16px&quot;&gt;FastAPI Server&lt;br&gt;Port 8000&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;verticalAlign=middle;" vertex="1" parent="api_section">
+          <mxGeometry x="70" y="100" width="160" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- BedrockClient -->
+        <mxCell id="bedrock_client" value="&lt;font style=&quot;font-size: 14px&quot;&gt;BedrockClient&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=0;verticalAlign=middle;" vertex="1" parent="api_section">
+          <mxGeometry x="290" y="70" width="130" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- TwelveLabsClient -->
+        <mxCell id="tl_client" value="&lt;font style=&quot;font-size: 14px&quot;&gt;TwelveLabsClient&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=0;verticalAlign=middle;" vertex="1" parent="api_section">
+          <mxGeometry x="290" y="135" width="130" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- OpenSearchClient -->
+        <mxCell id="os_client" value="&lt;font style=&quot;font-size: 14px&quot;&gt;OpenSearchClient&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=0;verticalAlign=middle;" vertex="1" parent="api_section">
+          <mxGeometry x="290" y="200" width="130" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Utils -->
+        <mxCell id="s3_utils" value="&lt;font style=&quot;font-size: 14px&quot;&gt;S3 Utils&lt;br&gt;(Presigned URLs)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=0;verticalAlign=middle;" vertex="1" parent="api_section">
+          <mxGeometry x="480" y="135" width="130" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Arrows: Upload Flow -->
+        <mxCell id="arrow_user_react" value="&lt;font style=&quot;font-size: 12px&quot;&gt;1. Upload&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="user" target="react_client">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_react_s3" value="&lt;font style=&quot;font-size: 12px&quot;&gt;2. Upload Video&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="react_client" target="s3_upload">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_s3_step" value="&lt;font style=&quot;font-size: 12px&quot;&gt;3. ObjectCreated Event&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="s3_upload" target="step_functions">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>/8474,4
+        
+        <mxCell id="arrow_step_ecs" value="&lt;font style=&quot;font-size: 12px&quot;&gt;4a. Trigger Validation&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="step_functions" target="ecs_validation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_step_lambda" value="&lt;font style=&quot;font-size: 12px&quot;&gt;4b. Trigger Embedding (Async)&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#FF6600;fontSize=11;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="step_functions" target="lambda">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_ecs_s3raw" value="&lt;font style=&quot;font-size: 12px&quot;&gt;5. Validated&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="ecs_validation" target="s3_raw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_lambda_bedrock" value="&lt;font style=&quot;font-size: 12px&quot;&gt;6. Invoke&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#FF6600;fontSize=11;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="lambda" target="bedrock_marengo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_s3raw_bedrock" value="&lt;font style=&quot;font-size: 12px&quot;&gt;7. Video Path&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="s3_raw" target="bedrock_marengo">
+          <mxGeometry x="0.2" y="10" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+            <Array as="points">
+              <mxPoint x="1170" y="359"/>
+              <mxPoint x="1170" y="359"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_bedrock_opensearch" value="&lt;font style=&quot;font-size: 12px&quot;&gt;8. Store Embeddings&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#0066CC;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="bedrock_marengo" target="opensearch">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1429" y="780"/>
+              <mxPoint x="519" y="780"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Search Flow Arrows -->
+        <mxCell id="arrow_react_fastapi" value="&lt;font style=&quot;font-size: 12px&quot;&gt;9. Query&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#00AA00;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="react_client" target="fastapi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="270" y="730"/>
+              <mxPoint x="1220" y="730"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_fastapi_os" value="&lt;font style=&quot;font-size: 12px&quot;&gt;10. Search&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#00AA00;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="fastapi" target="opensearch">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="970"/>
+              <mxPoint x="519" y="970"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_os_fastapi" value="&lt;font style=&quot;font-size: 12px&quot;&gt;11. Results&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#00AA00;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="opensearch" target="fastapi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="519" y="1000"/>
+              <mxPoint x="1000" y="1000"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_s3raw_fastapi" value="&lt;font style=&quot;font-size: 12px&quot;&gt;12. Presigned URLs&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#00AA00;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="s3_raw" target="s3_utils">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1170" y="600"/>
+              <mxPoint x="1800" y="600"/>
+              <mxPoint x="1800" y="985"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_fastapi_react" value="&lt;font style=&quot;font-size: 12px&quot;&gt;13. Return Results&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#00AA00;fontSize=11;endArrow=block;endFill=1;" edge="1" parent="1" source="fastapi" target="react_client">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="970"/>
+              <mxPoint x="370" y="970"/>
+              <mxPoint x="370" y="660"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Client Integration Arrows (dashed) -->
+        <mxCell id="arrow_fastapi_bedrock_client" style="endArrow=none;dashed=1;html=1;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="fastapi" target="bedrock_client">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_fastapi_tl_client" style="endArrow=none;dashed=1;html=1;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="fastapi" target="tl_client">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_fastapi_os_client" style="endArrow=none;dashed=1;html=1;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="fastapi" target="os_client">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="arrow_bedrock_client_gpt" style="endArrow=block;dashed=1;html=1;strokeWidth=2;strokeColor=#999999;endFill=1;" edge="1" parent="1" source="bedrock_client" target="bedrock_gpt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1425" y="780"/>
+              <mxPoint x="1429" y="780"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_tl_client_api" style="endArrow=block;dashed=1;html=1;strokeWidth=2;strokeColor=#999999;endFill=1;" edge="1" parent="1" source="tl_client" target="twelvelabs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="800"/>
+              <mxPoint x="1660" y="800"/>
+              <mxPoint x="1660" y="350"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend_container" value="&lt;font style=&quot;font-size: 18px&quot;&gt;LEGEND&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;startSize=40;" vertex="1" parent="1">
+          <mxGeometry x="1850" y="1200" width="380" height="250" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend1" value="━━ Upload/Processing Flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#0066CC;fontStyle=1" vertex="1" parent="legend_container">
+          <mxGeometry x="20" y="60" width="340" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend2" value="┈┈ Async Operations" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#FF6600;fontStyle=1" vertex="1" parent="legend_container">
+          <mxGeometry x="20" y="100" width="340" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend3" value="━━ Search Query Flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#00AA00;fontStyle=1" vertex="1" parent="legend_container">
+          <mxGeometry x="20" y="140" width="340" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend4" value="┈┈ Component Integration" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontColor=#666666;fontStyle=1" vertex="1" parent="legend_container">
+          <mxGeometry x="20" y="180" width="340" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Key Features Box -->
+        <mxCell id="features" value="&lt;b style=&quot;font-size: 16px&quot;&gt;KEY FEATURES&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Event-Driven Architecture&lt;br&gt;• Parallel Processing (ECS + Lambda)&lt;br&gt;• Hybrid Search (Vector + Text)&lt;br&gt;• Real-time Video Indexing&lt;br&gt;• Secure Presigned URLs&lt;br&gt;• Auto-scaling Components&lt;br&gt;• Dual Mode (Search + Chat)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1850" y="220" width="380" height="240" as="geometry"/>
+        </mxCell>
+
+        <!-- Notes Box -->
+        <mxCell id="notes" value="&lt;b style=&quot;font-size: 16px&quot;&gt;TECHNOLOGY STACK&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Backend:&lt;/b&gt; Python, FastAPI, boto3&lt;br&gt;&lt;b&gt;AWS Services:&lt;/b&gt; S3, Step Functions, ECS, Lambda, Bedrock, OpenSearch&lt;br&gt;&lt;b&gt;AI/ML:&lt;/b&gt; Marengo (embeddings), GPT-OSS-120B (chat)&lt;br&gt;&lt;b&gt;Frontend:&lt;/b&gt; React, JavaScript&lt;br&gt;&lt;b&gt;Database:&lt;/b&gt; OpenSearch (Vector + Text)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1850" y="500" width="380" height="240" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
