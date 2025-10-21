@@ -1,4 +1,4 @@
-# VisionSeek Agent – AI-Powered Video Discovery Platform
+# VisionSeek AI Agent – AI-Powered Video Discovery Platform
 
 ## Introduction
 
